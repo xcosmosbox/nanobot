@@ -296,7 +296,12 @@ export function SessionSearchDialog({
         session: entry.session,
         title: entry.title,
         preview: hit?.preview,
-        target: hit && { messageId: hit.messageId, cursor: hit.cursor, generation: hit.generation },
+        target: hit && {
+          messageId: hit.messageId,
+          cursor: hit.cursor,
+          generation: hit.generation,
+          query: parsed.textQuery,
+        },
         attention: entry.attention,
         archived: entry.archived,
         projectName: entry.project.name,
