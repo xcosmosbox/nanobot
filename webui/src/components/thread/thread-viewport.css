@@ -226,8 +226,15 @@
   margin-inline: -12px;
   padding-inline: 12px;
   border-radius: var(--radius-control);
-  background-color: hsl(var(--ring) / 0.08);
-  animation: search-hit-fade 2.5s ease-out forwards;
+}
+
+.search-hit-match {
+  border-radius: 0.2rem;
+  background-color: hsl(var(--ring) / 0.28);
+  color: inherit;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  animation: search-hit-match-fade 2.5s ease-out forwards;
 }
 
 :where(:root:not([data-focus-modality="pointer"])) .thread-message-row[data-search-hit-id]:focus-visible {
@@ -239,9 +246,9 @@
   outline-offset: 2px;
 }
 
-@keyframes search-hit-fade {
+@keyframes search-hit-match-fade {
   from {
-    background-color: hsl(var(--ring) / 0.08);
+    background-color: hsl(var(--ring) / 0.28);
   }
   to {
     background-color: transparent;
@@ -250,6 +257,9 @@
 
 @media (prefers-reduced-motion: reduce) {
   .search-hit-content {
+    animation: none;
+  }
+  .search-hit-match {
     animation: none;
   }
 }
