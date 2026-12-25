@@ -64,7 +64,7 @@ export interface PromptHistoryNavigation {
     hasMoreAfter: boolean;
     forkBoundaryMessageCount: number | null;
   } | null;
-  target: { id: string; sequence: number; search?: boolean } | null;
+  target: { id: string; sequence: number; search?: boolean; query?: string } | null;
   operation: "jump" | "search" | "older" | "newer" | null;
   loading: boolean;
   error: string | null;
@@ -324,7 +324,11 @@ export function usePromptHistory(key: string | null, version: number, messages: 
             return { ...saved, body: { ...saved.body, page: { ...saved.body.page, ...boundary } } };
           });
           publishPages(staged);
-          if (id) setTarget({ id, sequence: ++sequence.current, ...(search && { search: true }) });
+          if (id) setTarget({
+            id,
+            sequence: ++sequence.current,
+            ...(search && { search: true, query: search.query }),
+          });
           break;
         }
         cursor = nextCursor!;
@@ -358,7 +362,7 @@ export function usePromptHistory(key: string | null, version: number, messages: 
       if (inWindow || (!stale && validCache(context.generation) && context.messages.some((row) => row.id === id))) {
         if (!inWindow) publishPages([]);
         setError(null);
-        setTarget({ id, sequence: ++sequence.current, search: true });
+        setTarget({ id, sequence: ++sequence.current, search: true, query: searchTarget.query });
       } else if (!stale && key && cursor) {
         void context.read(cursor, "after", { id, search: searchTarget });
       } else {
