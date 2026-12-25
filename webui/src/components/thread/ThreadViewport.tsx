@@ -1543,6 +1543,7 @@ export const ThreadViewport = forwardRef<ThreadViewportHandle, ThreadViewportPro
                   historyComplete={historyExhausted && !historyWindow?.hasMoreAfter}
                   historyRows={historyRows}
                   searchHitId={navigation?.target?.search ? navigation.target.id : undefined}
+                  searchHitQuery={navigation?.target?.search ? navigation.target.query : undefined}
                   searchHitSequence={navigation?.target?.search ? navigation.target.sequence : undefined}
                   key={fromWelcome ? null : messagesKey}
                   messages={visibleMessages}
