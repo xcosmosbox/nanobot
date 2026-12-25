@@ -1,6 +1,6 @@
 import { isChannelChatAlias } from "./session-identity";
 
-export interface SearchMessageTarget { messageId: string; cursor?: string; generation?: string }
+export interface SearchMessageTarget { messageId: string; cursor?: string; generation?: string; query?: string }
 export interface HistorySearchHit extends SearchMessageTarget { chatId: string; preview: string; cursor: string; createdAt?: number }
 export const HISTORY_SEARCH_LIMIT = 100;
 
