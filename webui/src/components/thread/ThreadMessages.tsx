@@ -22,6 +22,7 @@ interface ThreadMessagesProps {
   historyComplete?: boolean;
   historyRows?: WeakMap<HTMLElement, HistoryRowIdentity>;
   searchHitId?: string;
+  searchHitQuery?: string;
   searchHitSequence?: number;
   messages: UIMessage[];
   beforeUnit?: { key: string; content: ReactNode };
@@ -171,6 +172,7 @@ export function ThreadMessages({
   historyComplete = false,
   historyRows,
   searchHitId,
+  searchHitQuery,
   searchHitSequence,
   messages,
   beforeUnit,
@@ -553,6 +555,7 @@ export function ThreadMessages({
             marginTop={prelude ? "" : marginTop}
             userPromptId={userPromptId}
             searchHitId={unitSearchHitId}
+            searchHitQuery={unitSearchHitId ? searchHitQuery : undefined}
             searchHitSequence={unitSearchHitId ? searchHitSequence : undefined}
             editing={editing}
             isEditing={isEditing}
@@ -664,6 +667,7 @@ interface ThreadDisplayUnitProps {
   marginTop: string;
   userPromptId?: string;
   searchHitId?: string;
+  searchHitQuery?: string;
   searchHitSequence?: number;
   editing: ReturnType<typeof useMessageEditing>;
   isEditing: boolean;
@@ -777,6 +781,7 @@ const ThreadDisplayUnit = memo(function ThreadDisplayUnit({
   marginTop,
   userPromptId,
   searchHitId,
+  searchHitQuery,
   searchHitSequence,
   editing,
   isEditing,
@@ -818,10 +823,45 @@ const ThreadDisplayUnit = memo(function ThreadDisplayUnit({
     if (hasKeyboardFocusIntent(row.ownerDocument)) {
       row.focus({ preventScroll: true });
     }
-    content.style.animation = "none";
-    void content.offsetWidth;
-    content.style.animation = "";
-  }, [searchHitId, searchHitSequence]);
+    const query = searchHitQuery?.trim();
+    if (!query) return;
+    const marks: HTMLElement[] = [];
+    const walker = content.ownerDocument.createTreeWalker(content, NodeFilter.SHOW_TEXT);
+    const textNodes: Text[] = [];
+    let current: Node | null;
+    while ((current = walker.nextNode())) {
+      const parent = current.parentElement;
+      if (!parent || parent.closest("button,svg,script,style,textarea,input,mark,[aria-hidden='true']")) continue;
+      textNodes.push(current as Text);
+    }
+    const foldedQuery = query.toLowerCase();
+    for (const node of textNodes) {
+      const text = node.nodeValue ?? "";
+      const folded = text.toLowerCase();
+      let from = 0;
+      let match = folded.indexOf(foldedQuery, from);
+      if (match < 0) continue;
+      const fragment = content.ownerDocument.createDocumentFragment();
+      while (match >= 0) {
+        if (match > from) fragment.append(text.slice(from, match));
+        const mark = content.ownerDocument.createElement("mark");
+        mark.className = "search-hit-match";
+        mark.textContent = text.slice(match, match + query.length);
+        fragment.append(mark);
+        marks.push(mark);
+        from = match + query.length;
+        match = folded.indexOf(foldedQuery, from);
+      }
+      if (from < text.length) fragment.append(text.slice(from));
+      node.replaceWith(fragment);
+    }
+    return () => {
+      for (const mark of marks) {
+        if (!mark.isConnected) continue;
+        mark.replaceWith(content.ownerDocument.createTextNode(mark.textContent ?? ""));
+      }
+    };
+  }, [searchHitId, searchHitQuery, searchHitSequence]);
   useLayoutEffect(() => {
     const element = elementRef.current;
     if (!element || !historyRows) return;
@@ -980,6 +1020,7 @@ function threadDisplayUnitPropsEqual(
     && previous.marginTop === next.marginTop
     && previous.userPromptId === next.userPromptId
     && previous.searchHitId === next.searchHitId
+    && previous.searchHitQuery === next.searchHitQuery
     && previous.searchHitSequence === next.searchHitSequence
     && previous.editing === next.editing
     && previous.isEditing === next.isEditing
